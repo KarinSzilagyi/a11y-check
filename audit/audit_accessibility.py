@@ -1114,9 +1114,9 @@ def explore(page, frame, open_fresh, prefix, seen, tips, add, max_states, deadli
 #   help     text, HTML or images that read as help: a guided tour, About, How to read, the story behind a chart,
 #            an About me panel (the author's bio or contact details), or a glossary or data dictionary (also as a table)
 #   filters  slicers and nothing else with data: a filter panel
-#   none     nothing new: decoration and buttons only, or data visuals the page already shows (same type, name and data)
+#   none     the same as the page: decoration and buttons only, or data visuals the page already shows (same type, name and data)
 # A page whose only content is a glossary or data dictionary is not counted either (glossary: true in report_area).
-OVERLAY_KINDS = {"content": "content", "help": "help, About and glossary", "filters": "filter panels", "none": "nothing new"}
+OVERLAY_KINDS = {"content": "content", "help": "help, About and glossary", "filters": "filter panels", "none": "repeating the page"}
 HELP_TEXT = re.compile(r"\b(help|guided tour|tour|user guide|report guide|guide|how to (read|use|navigate)|how (this|it) works|"
                        r"about (this|the) (report|dashboard|page|data|method)|about and method|methodology|instructions?|"
                        r"walkthrough|story behind|glossary|faq|onboarding|(kpi |metric |term )?definitions?|methods? (and|&) notes|notes on (the )?method|step \d+ of \d+|how [\w -]{1,30} works|(animated |quick )?tip)\b|\btips?:", re.I)

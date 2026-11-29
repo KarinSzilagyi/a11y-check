@@ -1084,7 +1084,7 @@ footer .wrap { padding-block: 22px 40px; font-size: 14px; color: var(--ink-2); d
     drillthrough: "A drillthrough page: viewers open it by right-clicking a data point and choosing Drill through. Counted only if a button opened it as well.",
     tooltip: "A tooltip page: it only appears, small, while viewers hover over a chart. Not counted as report area.",
     overlay: "A bookmark that shows new content on top of the page or in place of its charts. The number is the share of the page those visuals cover: 0.6× page = 60% of the page.",
-    extra: "A bookmark that shows help, a guided tour, an About me panel (the author's bio or contact details), a glossary or data dictionary, a filter panel or nothing new (charts the page already shows). Listed, but not counted as report area.",
+    extra: "A bookmark that shows help, a guided tour, an About me panel (the author's bio or contact details), a glossary or data dictionary, or a filter panel. Or it shows the same as the page: only charts the page already has, or only a highlight on the button that was clicked. Listed, but not counted as report area.",
     glossary: "A page that only holds a glossary or data dictionary: terms and their definitions, as text or in a table, and no other content. Listed, but not counted as report area."
   };
   // A page's size in Power BI and its page view. A tall page shown fit to width scrolls; it still counts as one page.
@@ -1114,7 +1114,7 @@ footer .wrap { padding-block: 22px 40px; font-size: 14px; color: var(--ink-2); d
         size: '<span class="muted">not counted</span>', how: p.kind === "drillthrough" ? "right-click › Drill through" : '<span class="muted">no button found</span>', info: p.kind === "drillthrough" ? "drillthrough" : "unreached", shot: "", canvas: pageSize(p) });
     });
     // Only bookmark views with new content count; help, tours, About me, glossaries, filter panels and repeats are listed apart (as in VizScore).
-    const VIEW_KIND = { help: "Bookmark: help, About or glossary", filters: "Bookmark: filter panel", none: "Bookmark: nothing new" };
+    const VIEW_KIND = { help: "Bookmark: help, About or glossary", filters: "Bookmark: filter panel", none: "Bookmark: same as the page" };
     const counts = o => !o.kind || o.kind === "content";
     area.overlays.forEach(o => rows.push(counts(o)
       ? { pill: '<span class="pill ok">Bookmark overlay</span>', name: o.label || "bookmark", size: bar(o.area),
@@ -1131,7 +1131,7 @@ footer .wrap { padding-block: 22px 40px; font-size: 14px; color: var(--ink-2); d
     const extra = [glossaries ? plural(glossaries, "glossary page", "glossary pages") : "", tooltips ? plural(tooltips, "tooltip page", "tooltip pages") : "", drills ? plural(drills, "drillthrough page", "drillthrough pages") : "",
       notReached ? plural(notReached, "hidden page not reached", "hidden pages not reached") : ""].filter(Boolean);
     const extraViews = area.overlays.filter(o => !counts(o)).length;
-    if (extraViews) extra.push(plural(extraViews, "bookmark view with help, About me, a glossary, filters or nothing new", "bookmark views with help, About me, glossaries, filters or nothing new"));
+    if (extraViews) extra.push(plural(extraViews, "bookmark view with help, About me, a glossary, a filter panel or the same as the page", "bookmark views with help, About me, glossaries, filter panels or the same as the page"));
     const hiddenReached = area.pages.filter(p => p.kind !== "visible" && p.kind !== "tooltip" && p.reached && !p.glossary).length;
     const long = area.pages.filter(p => (p.kind === "visible" || (p.kind !== "tooltip" && p.reached)) && longer(p)).length;
     const contentViews = area.overlays.filter(counts);
