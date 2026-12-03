@@ -27,6 +27,7 @@ certification: screen reader output, meaningful alt text and colour-only meaning
 static/index.html              the report check page: a single HTML file, no build step
 static/palette.html            the palette check: tests report colours in the browser, no API needed
 app.py                         the API: queues checks, runs them, returns results and screenshots
+stats.py                       prints how often both tools were used, per month (queue mode)
 worker.py                      queue mode only: runs one waiting check as a Container Apps job
 audit/audit_accessibility.py   the audit itself: audit_report() and its checks
 Dockerfile                     slim container image (Python + Chromium headless shell)
@@ -111,6 +112,15 @@ service and the job reach storage with a managed identity (no keys, shared-key a
 | `AZURE_CLIENT_ID` | (empty) | client ID of a user-assigned identity; empty uses the system-assigned one |
 | `WORKER_MAX_JOBS` | 3 | worker only: checks one execution runs one after another while more are waiting |
 | `WORKER_SECONDS` | 3000 | worker only: stay below the job's replica timeout |
+
+**Usage counts.** In queue mode the service counts how often each tool is used, keeping only the time
+(UTC, to the minute) of each use: no link, no IP address, no visitor key. A report check counts when it
+starts (a link checked again within 10 minutes reuses the earlier result and doesn't count). The palette
+check runs in the browser, so its page sends one empty request to `/api/stats/palette` for each new
+palette checked: the first "Check colours" after loading or adding colours. The counts are kept in
+`stats/starts-YYYY-MM.csv` and `stats/palette-YYYY-MM.csv`. To see them per month, sign in with
+`az login` (your account needs *Storage Blob Data Reader* on the container) and run
+`python stats.py <storage-account>`.
 
 Roles, each scoped to just the queue or the container: the web service needs *Storage Queue Data
 Message Sender* and *Storage Blob Data Contributor*; the job needs *Storage Queue Data Message

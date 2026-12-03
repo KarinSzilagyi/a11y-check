@@ -1,7 +1,10 @@
 <!doctype html>
 <!-- SPDX-License-Identifier: AGPL-3.0-only
      Copyright (C) 2026 Karin Szilágyi -->
-<html lang="en">
+<!-- data-api: where the audit service runs; this page only tells it that a palette was checked (a count,
+     nothing else). Empty: the same server that serves this page. If you host this page somewhere else, set it
+     to your service address, e.g. data-api="https://a11y-api.example.com". Ignored on localhost. -->
+<html lang="en" data-api="">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -781,11 +784,20 @@ $("do-import").addEventListener("click", () => {
     state.tray.push(...r.list);
     msg.textContent = r.list.length + " colours added under “Not sorted yet”. Drag them to backgrounds, chart colours or text colours.";
   }
-  $("paste").value = ""; state.sel = null; update();
+  $("paste").value = ""; state.sel = null; counted = false; update();
 });
-$("example").addEventListener("click", () => { state.theme = null; origin.clear(); state.bgs = EXAMPLE.bgs.map((b) => ({ ...b })); state.chart = EXAMPLE.chart.slice(); state.text = EXAMPLE.text.slice(); state.tray = []; state.sel = null; $("import-msg").className = "msg"; $("import-msg").textContent = "Power BI's default theme added, with a light grey canvas and white visuals."; update(); });
+$("example").addEventListener("click", () => { counted = false; state.theme = null; origin.clear(); state.bgs = EXAMPLE.bgs.map((b) => ({ ...b })); state.chart = EXAMPLE.chart.slice(); state.text = EXAMPLE.text.slice(); state.tray = []; state.sel = null; $("import-msg").className = "msg"; $("import-msg").textContent = "Power BI's default theme added, with a light grey canvas and white visuals."; update(); });
 $("all-chart").addEventListener("click", () => { state.chart.push(...state.tray); state.tray = []; state.sel = null; update(); });
-$("run").addEventListener("click", () => { state.ran = true; if (!state.sel || !["bgs", "chart", "text"].includes(state.sel.kind)) state.sel = firstProblem(); update(); $("check").scrollIntoView({ behavior: "smooth" }); });
+/* usage count: one ping per new palette checked (the first "Check colours" after loading or importing colours).
+   It sends nothing but the request itself: no colours, no cookie. */
+const API = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? "" : (document.documentElement.dataset.api || "").replace(/\/$/, "");
+let counted = false;
+function countCheck() {
+  if (counted) return;
+  counted = true;
+  try { fetch(API + "/api/stats/palette", { method: "POST", keepalive: true }).catch(() => {}); } catch (e) {}
+}
+$("run").addEventListener("click", () => { countCheck(); state.ran = true; if (!state.sel || !["bgs", "chart", "text"].includes(state.sel.kind)) state.sel = firstProblem(); update(); $("check").scrollIntoView({ behavior: "smooth" }); });
 
 /* ---------- step 2: checks ---------- */
 function checks() {

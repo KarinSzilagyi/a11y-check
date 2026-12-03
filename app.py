@@ -6,6 +6,7 @@ Wraps audit_report() from audit/audit_accessibility.py in a small web API:
     POST /api/audits                 {"url": "..."} -> {"id": "..."}   (queues an audit)
     GET  /api/audits/{id}            status, queue position, progress and, when done, the result
     GET  /api/audits/{id}/images/{f} tab-order screenshot of one page
+    POST /api/stats/palette          counts one palette check (no body; only the time is kept)
     GET  /api/health
 The page in static/ is served at / for local use; on the public site it calls this API cross-origin.
 
@@ -378,8 +379,9 @@ class Store:
         images/<id>/<name>.png  tab-order screenshots
         visits/<key>.json       start times per visitor (keyed hash of the IP, never the IP itself)
         config/salt             random key for that hash, created on first use
-        stats/starts-YYYY-MM.csv  one line per started check: its time (UTC, to the minute), nothing else.
-                                An append blob, so the lifecycle rule (block blobs only) keeps it.
+        stats/starts-YYYY-MM.csv  one line per started report check: its time (UTC, to the minute), nothing else.
+        stats/palette-YYYY-MM.csv one line per palette check, the same way.
+                                Append blobs, so the lifecycle rule (block blobs only) keeps them.
     """
 
     def __init__(self):
@@ -459,12 +461,15 @@ class Store:
         with contextlib.suppress(ResourceNotFoundError):
             self.queue.delete_message(message)
 
-    # usage: when checks start, to choose the always-on hours. Only the time (UTC, to the minute):
-    # no link, no IP, no visitor key. One append blob per month.
+    # usage: how often each tool is used, and when. Only the time (UTC, to the minute):
+    # no link, no IP, no visitor key. One append blob per tool and month.
     def count_start(self, when=None):
+        self.count("starts", when)
+
+    def count(self, name, when=None):
         from azure.core.exceptions import ResourceExistsError
         when = time.gmtime(when or time.time())
-        blob = self.blobs.get_blob_client(time.strftime("stats/starts-%Y-%m.csv", when))
+        blob = self.blobs.get_blob_client(time.strftime(f"stats/{name}-%Y-%m.csv", when))
         with contextlib.suppress(ResourceExistsError):
             if not blob.exists():
                 blob.create_append_blob()
@@ -787,6 +792,31 @@ def audit_image(job_id: str, name: str):
     if not job or job.status != "done" or name not in {Path(i["url"]).name for i in job.result["images"]}:
         raise HTTPException(404, "Image not found")
     return FileResponse(job.folder / name, media_type="image/png", headers=headers)
+
+
+palette_pings = {}  # IP -> time of its last counted palette check, in memory only, never stored
+palette_lock = threading.Lock()
+PALETTE_GAP = 60  # one visitor counts at most once a minute, so reloading or scripting can't inflate the count
+
+
+@app.post("/api/stats/palette", status_code=204)
+def count_palette(request: Request):
+    """The palette check runs in the browser; its page calls this once per new palette checked.
+    Only the time is stored (queue mode). Never fails visibly: the count is only for statistics."""
+    now, ip = time.time(), client_ip(request)
+    with palette_lock:
+        if now - palette_pings.get(ip, 0) < PALETTE_GAP:
+            return Response(status_code=204)
+        if len(palette_pings) > 1000:  # forget visitors whose minute is over
+            for key in [k for k, t in palette_pings.items() if now - t >= PALETTE_GAP]:
+                del palette_pings[key]
+        palette_pings[ip] = now
+    if RUN_MODE == "queue":
+        try:
+            store().count("palette", now)
+        except Exception:
+            traceback.print_exc()
+    return Response(status_code=204)
 
 
 @app.get("/api/health")
