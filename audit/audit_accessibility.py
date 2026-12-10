@@ -1404,9 +1404,6 @@ def audit_report(browser, row, tab_dir, max_pages=None, on_page=None, max_states
     known = set()  # visual sets of the pages checked so far
     context = browser.new_context(viewport=VIEWPORT, locale="en-US")
     try:
-        page = context.new_page()
-        page.set_default_timeout(30000)
-
         def on_response(response):
             if definition or "modelsandexploration" not in response.url.lower():
                 return
@@ -1415,7 +1412,13 @@ def audit_report(browser, row, tab_dir, max_pages=None, on_page=None, max_states
             except Exception:
                 pass
 
-        page.on("response", on_response)
+        def new_tab():
+            tab = context.new_page()
+            tab.set_default_timeout(30000)
+            tab.on("response", on_response)
+            return tab
+
+        page = new_tab()
 
         def load():
             page.goto(url, wait_until="domcontentloaded", timeout=60000)
@@ -1485,6 +1488,16 @@ def audit_report(browser, row, tab_dir, max_pages=None, on_page=None, max_states
                 images.append((filename, image, title.replace(";", ","), state))
 
             fit_note = [""]
+
+            if number > 1:
+                # A fresh tab per report page: memory doesn't build up across pages, and a tab that
+                # crashed on the page before is replaced instead of failing every page after it.
+                try:
+                    page.close()
+                except Exception:
+                    pass  # a crashed tab may refuse to close
+                page = new_tab()
+                changed = True  # the new tab is blank, so open_fresh() loads the report into it
 
             def open_fresh(path):
                 fresh = load()
