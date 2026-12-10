@@ -86,9 +86,8 @@ svg.i { width: 24px; height: 24px; flex: none; fill: none; stroke: currentColor;
 @media (max-width: 960px) { .tlabel { display: none; } }
 @media (max-width: 560px) { .tabs { order: 3; flex-basis: 100%; } .step, #main { scroll-margin-top: 110px; } }
 .hero-body { padding-block: 40px 30px; display: grid; gap: 14px; }
-.eyebrow { font: 500 15px var(--head); color: var(--on-dark); }
 .hero h1 { font-weight: 600; font-size: clamp(30px, 4vw, 46px); letter-spacing: -.02em; }
-.lede { font-size: 18px; color: #D1D5DB; max-width: 66ch; }
+.lede { font-size: 18px; color: #D1D5DB; max-width: 52ch; text-wrap: pretty; }
 .by { font-size: 15px; color: #AEB6C2; }
 .by a { color: #FFFFFF; }
 /* the three steps, as a strip at the bottom of the hero */
@@ -120,7 +119,7 @@ svg.i { width: 24px; height: 24px; flex: none; fill: none; stroke: currentColor;
 .step-head { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 18px; align-items: baseline; }
 .step-head .num { grid-row: span 2; font: 600 54px/.9 var(--head); color: var(--brand); }
 .step-head h2 { font-size: 28px; font-weight: 600; letter-spacing: -.01em; }
-.step-head p { color: var(--ink-2); max-width: 75ch; }
+.step-head p { color: var(--ink-2); max-width: 56ch; }
 .step-actions { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
 
 /* step 1 */
@@ -166,9 +165,9 @@ svg.i { width: 24px; height: 24px; flex: none; fill: none; stroke: currentColor;
 .chip .sw { display: block; border-bottom: 1px solid var(--rule); }
 .chip .hx { padding: 4px 2px 5px; display: grid; gap: 1px; }
 .chip-wrap { position: relative; display: grid; width: 82px; }
-.chip-x { position: absolute; top: 3px; right: 3px; width: 20px; height: 20px; display: grid; place-items: center; padding: 0; border: 1px solid var(--rule-strong); background: var(--surface); color: var(--ink); font: 600 15px/1 var(--font); cursor: pointer; opacity: .85; }
+.chip-x { position: absolute; top: 3px; right: 3px; width: 24px; height: 24px; display: grid; place-items: center; padding: 0; border: 1px solid var(--rule-strong); background: var(--surface); color: var(--ink); font: 600 15px/1 var(--font); cursor: pointer; opacity: .85; }
 .chip-x:hover, .chip-x:focus-visible { opacity: 1; border-color: var(--fail); color: var(--fail); }
-.role-btn { border: 1px solid var(--rule); border-top: 0; background: var(--surface); color: var(--ink-2); font: 600 10px var(--font); letter-spacing: .1em; text-transform: uppercase; padding: 4px 2px; cursor: pointer; }
+.role-btn { border: 1px solid var(--rule); border-top: 0; background: var(--surface); color: var(--ink-2); font: 600 11px var(--font); letter-spacing: .1em; text-transform: uppercase; padding: 6px 2px; cursor: pointer; }
 .role-btn:hover { color: var(--ink); border-color: var(--ink); }
 .chip:hover { border-color: var(--ink); }
 .chip.dragging { opacity: .35; }
@@ -199,7 +198,7 @@ svg.i { width: 24px; height: 24px; flex: none; fill: none; stroke: currentColor;
 .seg button[aria-pressed="true"] { color: var(--ink); font-weight: 600; border-bottom-color: var(--accent); }
 .vnote { font-size: 14px; color: var(--ink-2); margin-bottom: 10px; }
 .toggle { display: inline-flex; align-items: center; gap: 8px; font-size: 15px; cursor: pointer; }
-.toggle input { width: 18px; height: 18px; accent-color: var(--brand); }
+.toggle input { width: 18px; height: 18px; flex: none; accent-color: var(--brand); }
 .preview { display: grid; gap: 1px; background: var(--rule); border: 1px solid var(--rule); margin-top: 10px; }
 .canvas { padding: 16px; display: grid; gap: 10px; min-width: 0; }
 .canvas .cap { font: 600 11px var(--font); letter-spacing: .12em; text-transform: uppercase; opacity: .75; }
@@ -352,7 +351,6 @@ footer .wrap { padding-block: 24px 40px; font-size: 14px; color: var(--ink-2); d
 </div>
 <header class="hero">
   <div class="wrap hero-body">
-    <p class="eyebrow">Palette check</p>
     <h1>Test your report colours before you build</h1>
     <p class="lede">Paste your colours, sort them into backgrounds, chart colours and text colours, and see which combinations pass WCAG 2.2, also for people with colour vision deficiencies. Then adjust each colour until everything passes.</p>
   </div>
