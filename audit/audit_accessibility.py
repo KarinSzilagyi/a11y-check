@@ -1614,7 +1614,7 @@ def audit_report(browser, row, tab_dir, max_pages=None, on_page=None, max_states
             + "".join(f"; {count} {label} page{'s' if count != 1 else ''} (not counted)" for label, count in
                       (("glossary", sum(1 for p in area_pages if p.get("glossary"))),
                        ("tooltip", sum(1 for p in area_pages if p["kind"] == "tooltip")),
-                       ("drillthrough", sum(1 for p in area_pages if p["kind"] == "drillthrough"))) if count))
+                       ("drillthrough", sum(1 for p in area_pages if p["kind"] == "drillthrough" and not p["reached"]))) if count))
         result["report_area"] = json.dumps({"defined": bool(definition), "visible": visible, "total": total,
                                             "pages": area_pages, "overlays": overlays},
                                            ensure_ascii=False, separators=(",", ":"))

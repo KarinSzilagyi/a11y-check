@@ -1126,10 +1126,11 @@ footer .wrap { padding-block: 22px 40px; font-size: 14px; color: var(--ink-2); d
     rows.sort((a, b) => rank[a.info] - rank[b.info]);
     const tooltips = area.pages.filter(p => p.kind === "tooltip").length;
     const drills = area.pages.filter(p => p.kind === "drillthrough").length;
+    const drillsOnly = area.pages.filter(p => p.kind === "drillthrough" && !p.reached).length; // a button-reached one is counted
     const notReached = area.pages.filter(p => p.kind === "hidden" && !p.reached).length;
     const glossaries = area.pages.filter(p => p.glossary).length;
     const plural = (n, one, many) => n + " " + (n === 1 ? one : many);
-    const extra = [glossaries ? plural(glossaries, "glossary page", "glossary pages") : "", tooltips ? plural(tooltips, "tooltip page", "tooltip pages") : "", drills ? plural(drills, "drillthrough page", "drillthrough pages") : "",
+    const extra = [glossaries ? plural(glossaries, "glossary page", "glossary pages") : "", tooltips ? plural(tooltips, "tooltip page", "tooltip pages") : "", drillsOnly ? plural(drillsOnly, "drillthrough page", "drillthrough pages") : "",
       notReached ? plural(notReached, "hidden page not reached", "hidden pages not reached") : ""].filter(Boolean);
     const extraViews = area.overlays.filter(o => !counts(o)).length;
     if (extraViews) extra.push(plural(extraViews, "bookmark view with help, About me, a glossary, a filter panel or the same as the page", "bookmark views with help, About me, glossaries, filter panels or the same as the page"));
