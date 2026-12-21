@@ -106,9 +106,8 @@ svg.i { width: 24px; height: 24px; flex: none; fill: none; stroke: currentColor;
 .hero { background: radial-gradient(ellipse 60% 120% at 85% 10%, rgba(147, 197, 253, .14), transparent 60%), linear-gradient(115deg, var(--hero) 0%, var(--hero-2) 55%, var(--hero-3) 100%); color: #FFFFFF; }
 .hero .wrap { padding-block: 44px 48px; }
 .hero-text { display: grid; gap: 14px; min-width: 0; }
-.eyebrow { font: 500 15px var(--head); color: var(--on-dark); }
 .hero h1 { font-weight: 600; font-size: clamp(30px, 4vw, 46px); letter-spacing: -.02em; max-width: 22ch; }
-.lede { font-size: 18px; color: #D1D5DB; max-width: 66ch; }
+.lede { font-size: 18px; color: #D1D5DB; max-width: 52ch; text-wrap: pretty; }
 .by { font-size: 15px; color: #AEB6C2; }
 .by a { color: #FFFFFF; }
 form.check { display: grid; gap: 10px; margin-top: 14px; max-width: 860px; }
@@ -192,7 +191,7 @@ form.check label { font: 600 17px var(--head); }
 [role="tabpanel"]:focus-visible { outline-offset: 8px; }
 .panel-h { display: grid; gap: 6px; }
 .panel-h h2 { font-size: clamp(24px, 3vw, 30px); font-weight: 600; letter-spacing: -.015em; }
-.panel-h p { color: var(--ink-2); max-width: 70ch; }
+.panel-h p { color: var(--ink-2); max-width: 56ch; }
 
 /* what we check */
 .checks { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--rule); border-left: 1px solid var(--rule); }
@@ -414,6 +413,9 @@ footer .wrap { padding-block: 22px 40px; font-size: 14px; color: var(--ink-2); d
 }
 @media (max-width: 700px) {
   .field-row { flex-direction: column; gap: 10px; }
+  /* wrap the section tabs instead of scrolling them: a clipped last tab gives no sign that there is more */
+  [role="tablist"] { flex-wrap: wrap; min-width: 0; }
+  .tabsep { display: none; }
   .ways, .facts-list, .checks { grid-template-columns: minmax(0, 1fr); }
   .way, .way + .way { padding: 20px 0; border-left: 0; }
   .way + .way { border-top: 1px solid var(--rule); }
@@ -510,7 +512,6 @@ footer .wrap { padding-block: 22px 40px; font-size: 14px; color: var(--ink-2); d
   <section class="hero" aria-labelledby="h1">
     <div class="wrap">
       <div class="hero-text">
-        <p class="eyebrow">Report check</p>
         <h1 id="h1">Power BI Report Accessibility Check</h1>
         <p class="lede">Paste your report link. We open every visible page the way a visitor would, click its bookmark buttons, hover the tooltips, press Tab through it, measure the contrast of each text item and chart colour, and count the visuals you used.</p>
         <form class="check" id="form" novalidate>
