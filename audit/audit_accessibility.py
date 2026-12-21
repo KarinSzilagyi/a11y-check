@@ -91,7 +91,8 @@ def park(page):
 
 TIP_SCOPE = "[data-a11y-tip]"
 # Built-in layout elements, by aria-roledescription with spaces removed, lower case.
-LAYOUT_TYPES = {"textbox", "img", "image", "shape", "button", "actionbutton", "pagenavigator", "bookmarknavigator", "navigator"}
+# "link": the Power BI service now reads buttons with a Bookmark or Page navigation action out as links.
+LAYOUT_TYPES = {"textbox", "img", "image", "shape", "button", "actionbutton", "link", "pagenavigator", "bookmarknavigator", "navigator"}
 # Visuals of the page (or of one open tooltip, scope '[data-a11y-tip]').
 # covered: an opaque part of another visual (image, filled shape, solid background) lies on top at
 #   every sample point, e.g. a full-page welcome picture that a bookmark button removes.
@@ -582,7 +583,7 @@ STOP_WORDS = set("""a an the and or of to in on for with by at from as is are wa
 our we you your their they them he she his her not no but if so than then there here what which who whom how why when
 up down out over under into onto about after before again more most less very can will just also each every one two
 same both only own such too do does did has have had""".split())
-BUTTON_TYPES = {"button", "actionbutton", "bookmarknavigator", "pagenavigator", "navigator"}
+BUTTON_TYPES = {"button", "actionbutton", "link", "bookmarknavigator", "pagenavigator", "navigator"}
 NAVIGATORS = {"bookmarknavigator": "Bookmark navigator", "pagenavigator": "Page navigator"}
 
 
