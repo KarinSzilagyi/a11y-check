@@ -1082,7 +1082,7 @@ footer .wrap { padding-block: 22px 40px; font-size: 14px; color: var(--ink-2); d
     visible: "A page in the report's page list. Counts as 1 page.",
     hidden: "Set to hidden in Power BI, so it isn't in the page list, but a button opens it. Viewers can reach it, so it counts as 1 page.",
     unreached: "Set to hidden, and none of the buttons the check tried opens it. Not counted. It may still be reachable through a button the check didn't get to, or by drillthrough.",
-    drillthrough: "A drillthrough page: viewers open it by right-clicking a data point and choosing Drill through. Counted only if a button opened it as well.",
+    drillthrough: "A drillthrough page: viewers open it by right-clicking a data point and choosing Drill through. Counts as 1 page.",
     tooltip: "A tooltip page: it only appears, small, while viewers hover over a chart. Not counted as report area.",
     overlay: "A bookmark that shows new content on top of the page or in place of its charts. The number is the share of the page those visuals cover: 0.6× page = 60% of the page.",
     extra: "A bookmark that shows help, a guided tour, an About me panel (the author's bio or contact details), a glossary or data dictionary, or a filter panel. Or it shows the same as the page: only charts the page already has, or only a highlight on the button that was clicked. Listed, but not counted as report area.",
@@ -1109,10 +1109,12 @@ footer .wrap { padding-block: 22px 40px; font-size: 14px; color: var(--ink-2); d
       if (p.glossary) { rows.push({ pill: '<span class="pill plain">Glossary page</span>', name: p.name, size: '<span class="muted">not counted</span>',
         how: p.kind === "visible" ? "page list" : "button “" + esc(p.via) + "”", info: "glossary", shot: p.kind === "visible" ? pageShot(p.name) : p.image, canvas: pageSize(p) }); return; }
       if (p.kind === "visible") rows.push({ pill: '<span class="pill plain">Visible page</span>', name: p.name, size: bar(1), how: "page list", info: "visible", shot: pageShot(p.name), canvas: pageSize(p) });
-      else if (p.reached) rows.push({ pill: '<span class="pill mid">' + (p.kind === "drillthrough" ? "Drillthrough page, button reached" : "Hidden, reachable") + "</span>", name: p.name, size: bar(1),
-        how: "button “" + esc(p.via) + "”" + (p.from ? " on " + (typeof p.from === "number" ? "page " + p.from : "“" + esc(p.from) + "”") : ""), info: p.kind === "drillthrough" ? "drillthrough" : "hidden", shot: p.image, canvas: pageSize(p) });
-      else rows.push({ pill: '<span class="pill plain">' + (p.kind === "drillthrough" ? "Drillthrough page" : "Hidden, not reached") + "</span>", name: p.name,
-        size: '<span class="muted">not counted</span>', how: p.kind === "drillthrough" ? "right-click › Drill through" : '<span class="muted">no button found</span>', info: p.kind === "drillthrough" ? "drillthrough" : "unreached", shot: "", canvas: pageSize(p) });
+      else if (p.kind === "drillthrough") rows.push({ pill: '<span class="pill mid">Drillthrough page</span>', name: p.name, size: bar(1),
+        how: "right-click › Drill through" + (p.reached ? ", or button “" + esc(p.via) + "”" : ""), info: "drillthrough", shot: p.reached ? p.image : "", canvas: pageSize(p) });
+      else if (p.reached) rows.push({ pill: '<span class="pill mid">Hidden, reachable</span>', name: p.name, size: bar(1),
+        how: "button “" + esc(p.via) + "”" + (p.from ? " on " + (typeof p.from === "number" ? "page " + p.from : "“" + esc(p.from) + "”") : ""), info: "hidden", shot: p.image, canvas: pageSize(p) });
+      else rows.push({ pill: '<span class="pill plain">Hidden, not reached</span>', name: p.name,
+        size: '<span class="muted">not counted</span>', how: '<span class="muted">no button found</span>', info: "unreached", shot: "", canvas: pageSize(p) });
     });
     // Only bookmark views with new content count; help, tours, About me, glossaries, filter panels and repeats are listed apart (as in VizScore).
     const VIEW_KIND = { help: "Bookmark: help, About or glossary", filters: "Bookmark: filter panel", none: "Bookmark: same as the page" };
@@ -1122,23 +1124,24 @@ footer .wrap { padding-block: 22px 40px; font-size: 14px; color: var(--ink-2); d
           how: "on " + esc(o.page), info: "overlay", shot: o.image, canvas: '<span class="muted">on top of the page</span>' }
       : { pill: '<span class="pill plain">' + VIEW_KIND[o.kind] + "</span>", name: o.label || "bookmark", size: '<span class="muted">not counted</span>',
           how: "on " + esc(o.page), info: "extra", shot: o.image, canvas: '<span class="muted">on top of the page</span>' }));
-    const rank = { visible: 0, hidden: 1, overlay: 2, extra: 3, glossary: 4, unreached: 5, drillthrough: 6, tooltip: 7 };
+    const rank = { visible: 0, hidden: 1, drillthrough: 2, overlay: 3, extra: 4, glossary: 5, unreached: 6, tooltip: 7 };
     rows.sort((a, b) => rank[a.info] - rank[b.info]);
     const tooltips = area.pages.filter(p => p.kind === "tooltip").length;
-    const drills = area.pages.filter(p => p.kind === "drillthrough").length;
+    const drills = area.pages.filter(p => p.kind === "drillthrough" && !p.glossary).length; // each counts as 1 page
     const notReached = area.pages.filter(p => p.kind === "hidden" && !p.reached).length;
     const glossaries = area.pages.filter(p => p.glossary).length;
     const plural = (n, one, many) => n + " " + (n === 1 ? one : many);
-    const extra = [glossaries ? plural(glossaries, "glossary page", "glossary pages") : "", tooltips ? plural(tooltips, "tooltip page", "tooltip pages") : "", drills ? plural(drills, "drillthrough page", "drillthrough pages") : "",
+    const extra = [glossaries ? plural(glossaries, "glossary page", "glossary pages") : "", tooltips ? plural(tooltips, "tooltip page", "tooltip pages") : "",
       notReached ? plural(notReached, "hidden page not reached", "hidden pages not reached") : ""].filter(Boolean);
     const extraViews = area.overlays.filter(o => !counts(o)).length;
     if (extraViews) extra.push(plural(extraViews, "bookmark view with help, About me, a glossary, a filter panel or the same as the page", "bookmark views with help, About me, glossaries, filter panels or the same as the page"));
-    const hiddenReached = area.pages.filter(p => p.kind !== "visible" && p.kind !== "tooltip" && p.reached && !p.glossary).length;
-    const long = area.pages.filter(p => (p.kind === "visible" || (p.kind !== "tooltip" && p.reached)) && longer(p)).length;
+    const hiddenReached = area.pages.filter(p => p.kind === "hidden" && p.reached && !p.glossary).length;
+    const long = area.pages.filter(p => (p.kind === "visible" || p.kind === "drillthrough" || (p.kind !== "tooltip" && p.reached)) && longer(p)).length;
     const contentViews = area.overlays.filter(counts);
     const overlaySum = contentViews.reduce((s, o) => s + o.area, 0);
     const parts = [area.visible + (area.visible === 1 ? " visible page" : " visible pages")];
     if (hiddenReached) parts.push(hiddenReached + (hiddenReached === 1 ? " hidden page reached" : " hidden pages reached"));
+    if (drills) parts.push(drills + (drills === 1 ? " drillthrough page" : " drillthrough pages"));
     if (contentViews.length) parts.push(contentViews.length + (contentViews.length === 1 ? " bookmark overlay" : " bookmark overlays") + " (" + overlaySum.toFixed(1) + " pages)");
     return '<div class="area-h"><h3>Report area</h3><button type="button" class="info-btn" aria-expanded="false" aria-controls="area-info" data-toggle="area-info">'
       + '<span class="ic" aria-hidden="true">i</span>What this means</button></div>'
@@ -1152,7 +1155,7 @@ footer .wrap { padding-block: 22px 40px; font-size: 14px; color: var(--ink-2); d
       + "<li><b>Glossary pages</b> hold only a glossary or data dictionary (terms and their definitions, as text or in a table), with no other content. Listed but not counted" + (glossaries ? " (this report has " + glossaries + ")" : "") + ".</li>"
       + "<li><b>Page size</b> is the page's size in Power BI and its page view. Most pages are 16:9 (1280 × 720). A taller page shown fit to width scrolls; it still counts as 1 page, however long it is.</li>"
       + "<li><b>Tooltip pages</b> only appear, small, while hovering a chart. Not counted" + (tooltips ? " (this report has " + tooltips + ")" : "") + ".</li>"
-      + "<li><b>Drillthrough pages</b> open by right-clicking a data point. Not counted unless a button also opens them" + (drills ? " (this report has " + drills + ")" : "") + ".</li></ul>"
+      + "<li><b>Drillthrough pages</b> open by right-clicking a data point. Each counts as 1 page, whether or not a button also opens it" + (drills ? " (this report has " + drills + ")" : "") + ".</li></ul>"
       + "<p>The check clicks every bookmark and page-navigation button it can reach, within its time and view limits, so a hidden page reachable only through a button it didn't try shows as not reached. Use ⓘ on a row for its screenshot.</p>"
       + (area.defined ? "" : "<p>This report didn't share its page list, so only hidden pages the check reached are listed.</p>") + "</div>"
       + '<div class="scroll"><table><thead><tr><th>Kind</th><th>Page or bookmark</th><th>Counts as</th><th>Page size</th><th>How viewers get there</th><th><span class="sr">Details</span></th></tr></thead><tbody>'

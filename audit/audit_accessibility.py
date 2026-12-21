@@ -22,8 +22,9 @@ core list (e.g. the built-in Gantt preview replacing the AppSource Gantt) need n
 visuals_core_share = core data / (core data + custom).
 report_area (JSON) shows how much report a viewer can reach: every page of the report definition
 (visible, hidden, tooltip or drillthrough), which hidden pages a button opens, and the share of the page
-each bookmark view covers with visuals it adds (0.6 = 60% of the page). report_area_summary is the same in
-one line, e.g. "1 visible page + 3 hidden pages reached + bookmark overlays 0.8 = 4.8 pages".
+each bookmark view covers with visuals it adds (0.6 = 60% of the page). Every drillthrough page counts as
+1 page (viewers open it by right-clicking a data point), tooltip pages don't. report_area_summary is the same in
+one line, e.g. "1 visible page + 3 hidden pages reached + 1 drillthrough page + bookmark content 0.8 = 5.8 pages".
 A page that only holds a glossary or data dictionary is listed with glossary: true and not counted; bookmark views
 with help, a guided tour, an About me panel or a glossary are listed apart from content and not counted either.
 visuals_items is the same inventory one visual at a time (JSON, see describe()): its category
@@ -1594,7 +1595,9 @@ def audit_report(browser, row, tab_dir, max_pages=None, on_page=None, max_states
     for p in area_pages:
         if p["name"] in glossary and (p["kind"] == "visible" or p["reached"]):
             p["glossary"] = True
-    hidden_reached = sum(1 for p in area_pages if p["kind"] in ("hidden", "drillthrough") and p["reached"] and not p.get("glossary"))
+    hidden_reached = sum(1 for p in area_pages if p["kind"] == "hidden" and p["reached"] and not p.get("glossary"))
+    # Viewers open a drillthrough page by right-clicking a data point, so each counts, with or without a button to it.
+    drillthrough = sum(1 for p in area_pages if p["kind"] == "drillthrough" and not p.get("glossary"))
     shown_before = {signature(i) for i in items if not i.get("view") and is_data_visual(i)}
     for o in overlays:
         number, state = o.pop("_view")
@@ -1602,19 +1605,19 @@ def audit_report(browser, row, tab_dir, max_pages=None, on_page=None, max_states
     by_kind = {k: round(sum(o["area"] for o in overlays if o["kind"] == k), 1) for k in OVERLAY_KINDS}
     overlay_total = by_kind["content"]  # only content counts toward the pages; help, filter panels and repeats are listed apart
     not_counted = ", ".join(f"{OVERLAY_KINDS[k]} {v}" for k, v in by_kind.items() if k != "content" and v)
-    total = round(visible + hidden_reached + overlay_total, 1)
+    total = round(visible + hidden_reached + drillthrough + overlay_total, 1)
     if definition or reached or overlays:
         hidden_all = sum(1 for p in area_pages if p["kind"] == "hidden")
         result["report_area_summary"] = (
             f"{visible} visible page{'s' if visible != 1 else ''}"
             + (f" + {hidden_reached} hidden page{'s' if hidden_reached != 1 else ''} reached" if hidden_reached else "")
+            + (f" + {drillthrough} drillthrough page{'s' if drillthrough != 1 else ''}" if drillthrough else "")
             + (f" + bookmark content {overlay_total}" if overlay_total else "") + f" = {total} pages"
             + (f"; bookmarks also show {not_counted} (not counted)" if not_counted else "")
             + (f" ({hidden_all} hidden in total)" if hidden_all else "")
             + "".join(f"; {count} {label} page{'s' if count != 1 else ''} (not counted)" for label, count in
                       (("glossary", sum(1 for p in area_pages if p.get("glossary"))),
-                       ("tooltip", sum(1 for p in area_pages if p["kind"] == "tooltip")),
-                       ("drillthrough", sum(1 for p in area_pages if p["kind"] == "drillthrough"))) if count))
+                       ("tooltip", sum(1 for p in area_pages if p["kind"] == "tooltip"))) if count))
         result["report_area"] = json.dumps({"defined": bool(definition), "visible": visible, "total": total,
                                             "pages": area_pages, "overlays": overlays},
                                            ensure_ascii=False, separators=(",", ":"))
