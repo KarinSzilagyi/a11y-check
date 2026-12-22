@@ -1592,11 +1592,18 @@ def audit_report(browser, row, tab_dir, max_pages=None, on_page=None, max_states
         if not any(p["name"] == page_name for p in area_pages):
             area_pages.append({"name": page_name, "kind": "hidden", "reached": True, "via": hit["via"],
                                "from": hit["from"], "image": hit["image"]})
+    # A drillthrough page that is not hidden also shows in the page navigator, so it is already one of the
+    # visible pages: list it as visible, or it would be counted twice.
+    norm = lambda s: " ".join(str(s).split()).casefold()
+    listed_names = {norm(name) for _, kind, name in listed_pages if kind != "start"}
+    for p in area_pages:
+        if p["kind"] == "drillthrough" and norm(p["name"]) in listed_names:
+            p["kind"] = "visible"
     for p in area_pages:
         if p["name"] in glossary and (p["kind"] == "visible" or p["reached"]):
             p["glossary"] = True
     hidden_reached = sum(1 for p in area_pages if p["kind"] == "hidden" and p["reached"] and not p.get("glossary"))
-    # Viewers open a drillthrough page by right-clicking a data point, so each counts, with or without a button to it.
+    # Viewers open a hidden drillthrough page by right-clicking a data point, so each counts, with or without a button to it.
     drillthrough = sum(1 for p in area_pages if p["kind"] == "drillthrough" and not p.get("glossary"))
     shown_before = {signature(i) for i in items if not i.get("view") and is_data_visual(i)}
     for o in overlays:
